@@ -1,0 +1,41 @@
+{
+  "name": "openclaw-voiceshoppingassist",
+  "version": "1.0.0",
+  "description": "OpenClaw shopping assistant skill that helps users discover and curate outfits from Max Fashion and Centerpoint",
+  "main": "skill.js",
+  "scripts": {
+    "start": "node skill.js",
+    "dev": "node skill.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:skill": "node -e \"const skill = require('./openclaw-skill.js'); skill.handler({message: {text: 'I need a work outfit after maternity leave, budget 600 AED'}, reply: (msg) => console.log('\\n' + '='.repeat(70) + '\\nFINAL RESPONSE:\\n' + '='.repeat(70) + '\\n' + msg + '\\n'), memory: {}}).then(() => process.exit(0)).catch(err => {console.error(err); process.exit(1);})\"",
+    "test:serpapi": "node -e \"require('./serpapi.js').testSerpAPI().then(() => process.exit(0)).catch(err => {console.error(err); process.exit(1);})\"",
+    "test:intent": "node -e \"require('./intent.js').extractIntent('I need a work outfit, budget 500 AED').then(intent => {console.log('Intent extracted:', JSON.stringify(intent, null, 2)); process.exit(0);}).catch(err => {console.error(err); process.exit(1);})\"",
+    "whatsapp": "node whatsapp-bridge.js",
+    "demo": "node demo-server.js"
+  },
+  "keywords": [
+    "openclaw",
+    "shopping",
+    "assistant",
+    "whatsapp",
+    "fashion",
+    "ai",
+    "voice"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.90.0",
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12",
+    "cors": "^2.8.6",
+    "dotenv": "^16.3.1",
+    "express": "^5.2.1",
+    "puppeteer": "^24.41.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "qrcode-terminal": "^0.12.0",
+    "serpapi": "^2.2.1",
+    "whatsapp-web.js": "^1.34.6"
+  }
+}

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landmark Personal Stylist - WhatsApp Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #111B21;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main desktop layout */
+        .whatsapp-web-container {
+            display: flex;
+            height: 100vh;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        /* Left sidebar - contact list */
+        .sidebar {
+            width: 300px;
+            background: #111B21;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #2A3942;
+        }
+
+        .sidebar-header {
+            background: #202C33;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 60px;
+        }
+
+        .sidebar-title {
+            color: #E9EDEF;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .sidebar-search {
+            padding: 8px 12px;
+            background: #111B21;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 40px;
+            background: #202C33;
+            border: none;
+            border-radius: 8px;
+            color: #E9EDEF;
+            font-size: 14px;
+            outline: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%238696A0" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>');
+            background-repeat: no-repeat;
+            background-position: 10px center;
+            background-size: 18px;
+        }
+
+        .search-input::placeholder {
+            color: #8696A0;
+        }
+
+        .contact-list {
+            flex: 1;
+            overflow-y: auto;
+            background: #111B21;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            cursor: pointer;
+            background: #111B21;
+            border-bottom: 1px solid #2A3942;
+            transition: background 0.2s;
+        }
+
+        .contact-item:hover {
+            background: #202C33;
+        }
+
+        .contact-item.active {
+            background: #2A3942;
+        }
+
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #00A884;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .contact-name {
+            color: #E9EDEF;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .contact-time {
+            color: #8696A0;
+            font-size: 12px;
+        }
+
+        .contact-preview {
+            color: #8696A0;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .contact-status {
+            color: #00A884;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        /* Main chat area */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0B141A;
+        }
+
+        .chat-header {
+            background: #202C33;
+            color: #E9EDEF;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            min-height: 60px;
+            border-bottom: 1px solid #2A3942;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #00A884;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 14px;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-header-name {
+            font-weight: 500;
+            font-size: 16px;
+            color: #E9EDEF;
+        }
+
+        .chat-header-status {
+            font-size: 13px;
+            color: #8696A0;
+            margin-top: 2px;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 20px;
+            color: #8696A0;
+            font-size: 20px;
+        }
+
+        /* Chat messages area */
+        .chat-messages {
+            flex: 1;
+            background: #0B141A;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.03"><rect fill="%23E9EDEF" width="100" height="100"/><circle fill="%23E9EDEF" cx="50" cy="50" r="40"/></svg>');
+            overflow-y: auto;
+            padding: 20px 8%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Message bubbles */
+        .message {
+            max-width: 65%;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .message.sent .bubble {
+            background: #005C4B;
+            border-radius: 8px 8px 0 8px;
+        }
+
+        .message.received .bubble {
+            background: #202C33;
+            border-radius: 8px 8px 8px 0;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: #E9EDEF;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #8696A0;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #8696A0;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Product cards */
+        .product-card {
+            background: #182229;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+            border-left: 3px solid #00A884;
+        }
+
+        .product-emoji {
+            font-size: 24px;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-category {
+            font-size: 10px;
+            color: #00A884;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 2px;
+            color: #E9EDEF;
+        }
+
+        .product-brand {
+            font-size: 11px;
+            color: #8696A0;
+            margin-top: 2px;
+        }
+
+        .product-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00D9FF;
+            margin-top: 4px;
+        }
+
+        .product-link {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #00A884;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .product-link:hover {
+            text-decoration: underline;
+        }
+
+        .product-reason {
+            font-size: 11px;
+            color: #8696A0;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Outfit header */
+        .outfit-header {
+            font-size: 15px;
+            font-weight: 600;
+            color: #00A884;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .budget-info {
+            font-size: 12px;
+            color: #8696A0;
+            margin-bottom: 10px;
+        }
+
+        .stylist-note {
+            background: #1F3A29;
+            border-left: 3px solid #00A884;
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #E9EDEF;
+        }
+
+        .stylist-note strong {
+            color: #00D9FF;
+        }
+
+        /* Input area */
+        .chat-input-area {
+            background: #202C33;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-replies {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .quick-reply-chip {
+            background: #2A3942;
+            color: #E9EDEF;
+            border: 1px solid #374952;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .quick-reply-chip:hover {
+            background: #374952;
+        }
+
+        .input-wrapper-container {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .emoji-btn {
+            background: transparent;
+            color: #8696A0;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.2s;
+        }
+
+        .emoji-btn:hover {
+            color: #E9EDEF;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        #messageInput {
+            width: 100%;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background: #2A3942;
+            color: #E9EDEF;
+            resize: none;
+            max-height: 100px;
+        }
+
+        #messageInput::placeholder {
+            color: #8696A0;
+        }
+
+        .voice-btn {
+            background: transparent;
+            color: #8696A0;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn:hover {
+            color: #E9EDEF;
+        }
+
+        .voice-btn.recording {
+            color: #E53935;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .send-btn {
+            background: transparent;
+            color: #8696A0;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.2s;
+        }
+
+        .send-btn:hover {
+            color: #00A884;
+        }
+
+        .send-btn:disabled {
+            color: #4A5B66;
+            cursor: not-allowed;
+        }
+
+        /* Config notice */
+        .config-notice {
+            background: #1F3A29;
+            color: #00D9FF;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 12px;
+            border-bottom: 1px solid #00A884;
+        }
+
+        .config-notice a {
+            color: #00A884;
+            font-weight: 600;
+        }
+
+        /* Scrollbar */
+        .chat-messages::-webkit-scrollbar,
+        .contact-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .contact-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .contact-list::-webkit-scrollbar-thumb {
+            background: #374952;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .contact-list::-webkit-scrollbar-thumb:hover {
+            background: #4A5B66;
+        }
+
+        /* Welcome message */
+        .welcome-bubble {
+            max-width: 70%;
+        }
+    </style>
+</head>
+<body>
+    <div class="whatsapp-web-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Chats</div>
+            </div>
+
+            <div class="sidebar-search">
+                <input type="text" class="search-input" placeholder="Search or start new chat">
+            </div>
+
+            <div class="contact-list">
+                <div class="contact-item active">
+                    <div class="contact-avatar">🛍️</div>
+                    <div class="contact-info">
+                        <div class="contact-header">
+                            <div class="contact-name">Landmark Style Assistant</div>
+                            <div class="contact-time">now</div>
+                        </div>
+                        <div class="contact-status">Online</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-container">
+            <div class="config-notice">
+                📝 Add your Anthropic API key in the code to enable AI responses
+            </div>
+
+            <div class="chat-header">
+                <div class="chat-header-avatar">🛍️</div>
+                <div class="chat-header-info">
+                    <div class="chat-header-name">Landmark Style Assistant</div>
+                    <div class="chat-header-status">Online</div>
+                </div>
+                <div class="chat-header-actions">
+                    <span style="cursor: pointer;">🔍</span>
+                    <span style="cursor: pointer;">⋮</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatArea">
+                <div class="message received welcome-bubble">
+                    <div class="bubble">
+                        <div class="message-text">👋 Hi! I'm your Landmark Personal Stylist!
+
+I can help you find the perfect outfit from Max Fashion and Centerpoint.
+
+Tell me:
+• The occasion (work, party, casual, etc.)
+• Your budget in AED
+• Your style preferences
+
+Let's find your perfect look! ✨</div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="quick-replies">
+                    <button class="quick-reply-chip" onclick="sendScenario('👩‍💼 Back to work after maternity leave, budget 600 dirhams')">
+                        👩‍💼 Back to work — AED 600
+                    </button>
+                    <button class="quick-reply-chip" onclick="sendScenario('🌙 Need Eid outfit, modest style, budget 800 dirhams')">
+                        🌙 Eid outfit — AED 800
+                    </button>
+                    <button class="quick-reply-chip" onclick="sendScenario('☕ Weekend brunch casual outfit, budget 400 dirhams')">
+                        ☕ Weekend brunch — AED 400
+                    </button>
+                </div>
+
+                <div class="input-wrapper-container">
+                    <button class="emoji-btn" title="Emoji">😊</button>
+                    <div class="input-wrapper">
+                        <input type="text" id="messageInput" placeholder="Type a message" onkeypress="handleKeyPress(event)">
+                    </div>
+                    <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecording()" title="Voice message">
+                        🎤
+                    </button>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // CONFIGURATION
+        // ============================================================================
+
+        const CONFIG = {
+            // Add your Anthropic API key here
+            ANTHROPIC_API_KEY: 'YOUR_ANTHROPIC_API_KEY_HERE', // Get from https://console.anthropic.com/
+            ANTHROPIC_MODEL: 'claude-sonnet-4-6',
+            CATALOG_PATH: '../catalog.json'
+        };
+
+        // Embedded prompts (from prompts/intent.txt and prompts/curator.txt)
+        const INTENT_PROMPT = `You are a personal shopping assistant for Landmark Group in the UAE.
+Your job is to extract shopping intent from a customer's message.
+
+Extract the following and return as JSON only, no other text:
+{
+  "occasion": "work/casual/evening/eid/beach/wedding",
+  "budget_aed": 600,
+  "style_signals": ["relaxed", "professional", "modest"],
+  "size": "S/M/L/XL or unknown",
+  "categories_needed": ["top", "bottom", "shoes", "bag"],
+  "mood_context": "brief description of life context e.g. returning from maternity leave",
+  "color_preferences": ["neutral", "black"] or [],
+  "avoid": ["tight", "sheer"] or []
+}
+
+If any field is not mentioned, use sensible defaults for a GCC professional woman.
+Budget default is 500 AED if not specified.
+Always return valid JSON only. No explanation, no preamble.`;
+
+        const CURATOR_PROMPT = `You are a personal stylist for Landmark Group in the UAE curating outfits for GCC women.
+
+Given:
+- Customer intent: {intent}
+- Available products: {products}
+
+Curate a complete outfit. Rules:
+1. Include one item per category: top OR dress, bottom (if not dress), shoes, bag
+2. Total price must be within budget
+3. Source from at least 2 different brands
+4. Prioritise modest, occasion-appropriate choices
+5. If postpartum or returning to work context, choose relaxed comfortable fits
+
+Return as JSON only:
+{
+  "outfit_name": "The Work Comeback Look",
+  "items": [
+    {
+      "category": "top",
+      "brand": "Max Fashion",
+      "name": "product name",
+      "price": 149,
+      "url": "product url",
+      "reason": "why this works for her"
+    }
+  ],
+  "total_price": 596,
+  "stylist_note": "2 sentence personalised note about why this outfit works for her situation",
+  "within_budget": true
+}`;
+
+        // ============================================================================
+        // STATE
+        // ============================================================================
+
+        let catalog = [];
+        let isRecording = false;
+        let recognition = null;
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+
+        async function init() {
+            try {
+                // Load catalog
+                const response = await fetch(CONFIG.CATALOG_PATH);
+                const data = await response.json();
+                catalog = data.products || [];
+                console.log(`✓ Loaded ${catalog.length} products from catalog`);
+            } catch (error) {
+                console.error('Failed to load catalog:', error);
+                addMessage('received', '⚠️ Failed to load product catalog. Using demo mode.');
+            }
+
+            // Initialize Web Speech API
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('messageInput').value = transcript;
+                    stopVoiceRecording();
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    stopVoiceRecording();
+                };
+
+                recognition.onend = () => {
+                    stopVoiceRecording();
+                };
+            } else {
+                document.getElementById('voiceBtn').style.display = 'none';
+            }
+        }
+
+        // ============================================================================
+        // VOICE RECORDING
+        // ============================================================================
+
+        function toggleVoiceRecording() {
+            if (isRecording) {
+                stopVoiceRecording();
+            } else {
+                startVoiceRecording();
+            }
+        }
+
+        function startVoiceRecording() {
+            if (!recognition) return;
+
+            isRecording = true;
+            document.getElementById('voiceBtn').classList.add('recording');
+            recognition.start();
+        }
+
+        function stopVoiceRecording() {
+            if (!recognition) return;
+
+            isRecording = false;
+            document.getElementById('voiceBtn').classList.remove('recording');
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // ============================================================================
+        // MESSAGE HANDLING
+        // ============================================================================
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendScenario(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage('sent', message);
+            input.value = '';
+
+            // Show typing indicator
+            const typingId = addTypingIndicator();
+
+            try {
+                // Check API key
+                if (!CONFIG.ANTHROPIC_API_KEY) {
+                    removeTypingIndicator(typingId);
+                    addMessage('received', '⚠️ Please add your Anthropic API key in the CONFIG object at the top of the HTML file to enable AI responses.\n\nGet your key from: https://console.anthropic.com/');
+                    return;
+                }
+
+                // Process message
+                const outfit = await processMessage(message);
+
+                // Remove typing indicator
+                removeTypingIndicator(typingId);
+
+                // Display outfit
+                displayOutfit(outfit);
+
+            } catch (error) {
+                console.error('Error processing message:', error);
+                removeTypingIndicator(typingId);
+                addMessage('received', `😔 Sorry, something went wrong: ${error.message}\n\nPlease try again.`);
+            }
+        }
+
+        function addMessage(type, text) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            const messageText = document.createElement('div');
+            messageText.className = 'message-text';
+            messageText.textContent = text;
+
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            bubble.appendChild(messageText);
+            bubble.appendChild(messageTime);
+            messageDiv.appendChild(bubble);
+            chatArea.appendChild(messageDiv);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            return messageDiv;
+        }
+
+        function addTypingIndicator() {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message received';
+            messageDiv.id = 'typing-' + Date.now();
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            typingIndicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+            bubble.appendChild(typingIndicator);
+            messageDiv.appendChild(bubble);
+            chatArea.appendChild(messageDiv);
+
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            return messageDiv.id;
+        }
+
+        function removeTypingIndicator(typingId) {
+            const typingDiv = document.getElementById(typingId);
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+
+        // ============================================================================
+        // AI PROCESSING
+        // ============================================================================
+
+        async function processMessage(userMessage) {
+            // Call our backend server which handles everything
+            const response = await fetch('http://localhost:3000/api/shop', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ message: userMessage })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Server error');
+            }
+
+            const data = await response.json();
+            console.log('Response from server:', data);
+
+            if (data.error) {
+                throw new Error(data.message || data.error);
+            }
+
+            return { intent: data.intent, outfit: data.outfit };
+        }
+
+        async function extractIntent(userMessage) {
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': CONFIG.ANTHROPIC_API_KEY,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: CONFIG.ANTHROPIC_MODEL,
+                    max_tokens: 1024,
+                    system: INTENT_PROMPT,
+                    messages: [
+                        { role: 'user', content: userMessage }
+                    ]
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(`API Error: ${error.error?.message || 'Unknown error'}`);
+            }
+
+            const data = await response.json();
+            const text = data.content[0].text;
+
+            // Extract JSON from response
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('Failed to parse intent from AI response');
+            }
+
+            return JSON.parse(jsonMatch[0]);
+        }
+
+        function filterProducts(intent) {
+            const budget = intent.budget_aed || 500;
+            const categoriesNeeded = intent.categories_needed || ['top', 'bottom', 'shoes', 'bag'];
+
+            return catalog.filter(product => {
+                // Check category match
+                const categoryMatch = categoriesNeeded.some(cat => {
+                    if (cat === 'bag' || cat === 'accessory') {
+                        return product.category === 'bag' || product.category === 'accessory';
+                    }
+                    return product.category === cat;
+                });
+
+                // Check price (max 60% of budget per item)
+                const priceOk = product.price <= budget * 0.6;
+
+                // Check stock
+                const inStock = product.in_stock !== false;
+
+                return categoryMatch && priceOk && inStock;
+            });
+        }
+
+        async function curateOutfit(intent, products) {
+            const promptWithData = CURATOR_PROMPT
+                .replace('{intent}', JSON.stringify(intent, null, 2))
+                .replace('{products}', JSON.stringify(products, null, 2));
+
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': CONFIG.ANTHROPIC_API_KEY,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: CONFIG.ANTHROPIC_MODEL,
+                    max_tokens: 2048,
+                    system: promptWithData,
+                    messages: [
+                        { role: 'user', content: 'Please curate an outfit for this customer based on their intent and the available products.' }
+                    ]
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(`API Error: ${error.error?.message || 'Unknown error'}`);
+            }
+
+            const data = await response.json();
+            const text = data.content[0].text;
+
+            // Extract JSON from response
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('Failed to parse outfit from AI response');
+            }
+
+            return JSON.parse(jsonMatch[0]);
+        }
+
+        // ============================================================================
+        // OUTFIT DISPLAY
+        // ============================================================================
+
+        function displayOutfit(result) {
+            const { intent, outfit } = result;
+            const chatArea = document.getElementById('chatArea');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message received';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            // Outfit header
+            const header = document.createElement('div');
+            header.className = 'outfit-header';
+            header.innerHTML = `👗 ${outfit.outfit_name || 'Your Personal Look'}`;
+
+            // Budget info
+            const budgetInfo = document.createElement('div');
+            budgetInfo.className = 'budget-info';
+            const budgetStatus = outfit.within_budget ? '✅' : '⚠️';
+            budgetInfo.innerHTML = `Occasion: ${intent.occasion || 'Casual'}<br>Budget: AED ${intent.budget_aed} | Total: AED ${outfit.total_price} ${budgetStatus}`;
+
+            bubble.appendChild(header);
+            bubble.appendChild(budgetInfo);
+
+            // Product cards
+            outfit.items.forEach(item => {
+                const card = createProductCard(item);
+                bubble.appendChild(card);
+            });
+
+            // Stylist note
+            if (outfit.stylist_note) {
+                const note = document.createElement('div');
+                note.className = 'stylist-note';
+                note.innerHTML = `<strong>✨ Stylist's Note:</strong><br>${outfit.stylist_note}`;
+                bubble.appendChild(note);
+            }
+
+            // Call to action
+            const cta = document.createElement('div');
+            cta.style.marginTop = '10px';
+            cta.style.fontSize = '12px';
+            cta.style.color = '#8696A0';
+            cta.textContent = "Reply 'different style' or 'adjust budget' to refine.";
+            bubble.appendChild(cta);
+
+            // Time
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            bubble.appendChild(messageTime);
+
+            messageDiv.appendChild(bubble);
+            chatArea.appendChild(messageDiv);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function createProductCard(item) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+
+            const emoji = getCategoryEmoji(item.category);
+
+            card.innerHTML = `
+                <div class="product-emoji">${emoji}</div>
+                <div class="product-info">
+                    <div class="product-category">${item.category}</div>
+                    <div class="product-name">${item.name}</div>
+                    <div class="product-brand">${item.brand}</div>
+                    <div class="product-price">AED ${item.price}</div>
+                    ${item.reason ? `<div class="product-reason">💡 ${item.reason}</div>` : ''}
+                    ${item.url ? `<a href="${item.url}" target="_blank" class="product-link">View Product →</a>` : ''}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getCategoryEmoji(category) {
+            const emojiMap = {
+                'top': '👚',
+                'bottom': '👖',
+                'dress': '👗',
+                'shoes': '👟',
+                'bag': '👜',
+                'accessory': '💍'
+            };
+            return emojiMap[category] || '🛍️';
+        }
+
+        // ============================================================================
+        // STARTUP
+        // ============================================================================
+
+        window.onload = init;
+    </script>
+</body>
+</html>
